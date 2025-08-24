@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: betalent_app
+    restart: unless-stopped
+    volumes:
+      - .:/var/www
+    ports:
+      - "8000:8000"
+    depends_on:
+      - mysql
+
+  mysql:
+  image: mysql:8.0
+  container_name: betalent_mysql
+  environment:
+    MYSQL_DATABASE: betalentsys
+    MYSQL_ROOT_PASSWORD: root
+    MYSQL_USER: laravel
+    MYSQL_PASSWORD: laravel
+
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  gateway-mock:
+    image: matheusprotzen/gateways-mock
+    container_name: betalent_gateway_mock
+    restart: unless-stopped
+    environment:
+      REMOVE_AUTH: 'true'
+    ports:
+      - "3001:3001"
+      - "3002:3002"
+
+volumes:
+  mysql_data:
